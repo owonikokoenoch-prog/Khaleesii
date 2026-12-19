@@ -1,5 +1,5 @@
 #1.Download a box that has java and Maven installed
-FROM maven:3.8.6-openjdk-18-slim AS build
+FROM maven:3.8.5-openjdk-17
 
 #2.Create a folder for our app
 WORKDIR/app
