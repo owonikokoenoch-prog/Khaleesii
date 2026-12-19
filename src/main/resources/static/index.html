@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khaleesi</title>
+    <style>
+        body {font-family: sans-serif;text-align: center;padding: 20px;background-color: #f4f4f9;}
+        h1{color: #333;}
+        textarea{width: 80%;
+        height:150px;
+        font-size: 18px;
+        padding: 10px;
+        border: 2px solid #ccc;
+        border-radius: 8px;}
+        button{
+            padding: 12px,24px;
+            font-size: 16px;
+            margin: 10px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            color: white;
+        }
+        .save-btn {background-color: #28a745;}
+        .load-btn {background-color: #007bff;}
+    </style>
+</head>
+<body>
+    <h1>Khaleesi</h1>
+    <textarea name="" id="syncbox" placeholder="Text here"></textarea>
+    <br>
+    <button class="save-btn" onclick="saveText()">Save</button>
+    <button class="load-btn" onclick="loadText()">Load from server</button>
+
+    <script>
+        //Automatically load the text from the server when the page opens
+        window.onload= loadText;
+
+        //1.Function to Get text from the java Backend
+        function loadText() {
+            fetch('/text')
+            .then(response =>{
+            if(!response.ok)throw new Error("Load failed:"+response.status);
+            return response.tsxt();
+            }) 
+            .then(data=>{
+                document.getElementById('syncBox').value=data;
+            })
+            .catch(error=>console.error('Error loading text',error));
+        }
+
+        //2.Function POST text to the java Backend
+        function saveText(){
+            const textToSave=document.getElementById('syncBox').value;
+
+            fetch('/text',{
+                method: 'POST',
+                headers:{'Content-Type':'text/plain'},
+                body:textToSave
+            })
+            .then(response=>{if(!response.ok)throw new Error("Save failed:"+response.status);
+            return response.tsxt();
+            }) 
+
+            .then(data=>{
+                alert("Success!" +data);
+            })
+            .catch(error=>console.error("Error saving text:",error));
+        }
+        </script>
+</body>
+</html>
