@@ -1,17 +1,17 @@
-#step1:Download java and Maven to build our app
-From Maven:3.8.5-openjdk-17 AS build
+#1.Download a box that has java and Maven installed
+FROM maven:3.8.6-openjdk-18-slim AS build
+
+#2.Create a folder for our app
 WORKDIR/app
-Copy...
+
+#3.Copy your code into the folder
+COPY..
+
+#4.Build the app(This might take a few minutes in the logs)
 RUN mvn clean package-DskipTests
 
-#2:Create a lightweight box to run the app
-FROM openjdk:17-jdk-slim
-WORKDIR/app
-#copy the finished app from step 1 into this lightweightbox
-COPY --from=build/app/target/*.jarapp.jar
+#5.Tell Render to use port 8080
+EXPOSE 8080
 
-#Tell the cloud sever to listen on port 8080
-Expose8080
-
-#The command to actually start the app
-ENTRYPOINT["java","jar","app.jar"]
+#6.Start the app
+CMD["java","-jar","target/*.jar"]
