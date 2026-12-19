@@ -26,11 +26,7 @@ public class TextController{
         return syncedText;
     }
 
-    //This is just to tell Render the app is live!
-    @GetMapping("/")
-    public String home(){
-        return "Khaleesii is running successfully!";
-    }
+    
 }
 
 
