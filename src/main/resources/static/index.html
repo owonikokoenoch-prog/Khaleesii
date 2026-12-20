@@ -28,12 +28,31 @@
 </head>
 <body>
     <h1>Khaleesi</h1>
-    <textarea name="" id="syncbox" placeholder="Text here"></textarea>
+    <textarea name="" id="noteBox" placeholder="Text here"></textarea>
     <br>
-    <button class="save-btn" onclick="saveText()">Save</button>
-    <button class="load-btn" onclick="loadText()">Load from server</button>
+    <button id="saveBtn" class="save-btn" onclick="saveText()">Save</button>
+    <button id="loadBtn" class="load-btn" onclick="loadText()">Load from server</button>
 
     <script>
+
+
+        const userText = document.getElementById("noteBox");
+
+       async function saveText() {
+            const save = await fetch("/api/save", {
+                method:"POST",
+                body:userText.value
+            });
+            const answer=await save.text();
+            alert(answer);
+        }
+
+
+              async function loadText(){
+        const load = await fetch("/api/load");
+        const text = await load.text();
+        userText.value=text;
+        }
         //find the textarea, the save button,the load button
         //When save button is clicked:
         // read the text from the textarea
@@ -45,7 +64,7 @@
         //ask /api/load for the text 
         //wait for the reply
         //put the reply into the textarea
-        
+
         </script>
 </body>
 </html>
