@@ -21,6 +21,8 @@
             border: none;
             border-radius: 5px;
             color: white;
+            width: 20px;
+            height: auto;
         }
         .save-btn {background-color: #28a745;}
         .load-btn {background-color: #007bff;}
@@ -32,26 +34,38 @@
     <br>
     <button id="saveBtn" class="save-btn" onclick="saveText()">Save</button>
     <button id="loadBtn" class="load-btn" onclick="loadText()">Load from server</button>
-
+    <p id="statusLine"></p>
     <script>
-
-
         const userText = document.getElementById("noteBox");
+        const statusLine = document.getElementById("statusLine");
 
-       async function saveText() {
-            const save = await fetch("/api/save", {
-                method:"POST",
-                body:userText.value
-            });
-            const answer=await save.text();
-            alert(answer);
+        async function saveText() {
+            if (!userText.value.trim()) {
+                alert("enter text");
+                return;
+            }
+
+            try {
+                statusLine.textContent="Saving..."
+                const save = await fetch("/api/save", {
+                    method: "POST",
+                    body: userText.value
+                });
+                const answer = await save.text();
+                statusLine.textContent = answer;
+            } catch (error) {
+                statusLine.textContent = "Error occurred while saving text.";
+            }
         }
 
-
-              async function loadText(){
-        const load = await fetch("/api/load");
-        const text = await load.text();
-        userText.value=text;
+        async function loadText() {
+            try {
+                const load = await fetch("/api/load");
+                const text = await load.text();
+                userText.value = text;
+            } catch (error) {
+                statusLine.textContent = "Error occurred while loading text.";
+            }
         }
         //find the textarea, the save button,the load button
         //When save button is clicked:
@@ -64,7 +78,7 @@
         //ask /api/load for the text 
         //wait for the reply
         //put the reply into the textarea
-
+       loadText();
         </script>
 </body>
 </html>
