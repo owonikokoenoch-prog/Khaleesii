@@ -10,27 +10,22 @@ import org.springframework.web.bind.annotation.RestController;
 @CrossOrigin(origins = "*") //Allow requests from our React frontend
 public class TextController{
 
-    //This variable holds our synced text in memory
-    private String syncedText = "Hello from server!";
+//create a place to hold text, start empty
+private String userText="";
+//WHEN someone sends text to api/save:
+@GetMapping("/api/load")
+public String getText(){
+    return userText;
+}
 
-    //1.When the frintend asks for the text (GET request)
-    @GetMapping("/text")
-    public String getText(){
-        return syncedText;
-    }
+@PostMapping("/api/save")
+public String setText(@RequestBody String newText){
+    userText = newText;
+    return "done"; 
+}
 
-    //2.When the frontend sends new text (POST request)
-    @PostMapping("/text")
-    public String setText(@RequestBody String newText){
-       this.syncedText = newText;
-        return syncedText;
-    }
 
-    //This is just to tell Render the app is live!
-    @GetMapping("/")
-    public String home(){
-        return "Khaleesii is running successfully!";
-    }
+
 }
 
 

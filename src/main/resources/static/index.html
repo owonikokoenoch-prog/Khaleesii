@@ -34,40 +34,18 @@
     <button class="load-btn" onclick="loadText()">Load from server</button>
 
     <script>
-        //Automatically load the text from the server when the page opens
-        window.onload= loadText;
+        //find the textarea, the save button,the load button
+        //When save button is clicked:
+        // read the text from the textarea
+        //send it to api/save 
+        //wait for the reply
+        //show saved
 
-        //1.Function to Get text from the java Backend
-        function loadText() {
-            fetch('/text')
-            .then(response =>{
-            if(!response.ok)throw new Error("Load failed:"+response.status);
-            return response.tsxt();
-            }) 
-            .then(data=>{
-                document.getElementById('syncBox').value=data;
-            })
-            .catch(error=>console.error('Error loading text',error));
-        }
-
-        //2.Function POST text to the java Backend
-        function saveText(){
-            const textToSave=document.getElementById('syncBox').value;
-
-            fetch('/text',{
-                method: 'POST',
-                headers:{'Content-Type':'text/plain'},
-                body:textToSave
-            })
-            .then(response=>{if(!response.ok)throw new Error("Save failed:"+response.status);
-            return response.tsxt();
-            }) 
-
-            .then(data=>{
-                alert("Success!" +data);
-            })
-            .catch(error=>console.error("Error saving text:",error));
-        }
+        //WHEN load button is clicked
+        //ask /api/load for the text 
+        //wait for the reply
+        //put the reply into the textarea
+        
         </script>
 </body>
 </html>
