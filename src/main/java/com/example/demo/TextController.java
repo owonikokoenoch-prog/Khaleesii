@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+
 @RestController
-@CrossOrigin(origins = "*") //Allow requests from our React frontend
 public class TextController{
 
 //create a place to hold text, start empty
@@ -23,14 +23,8 @@ public String setText(@RequestBody String newText){
     userText = newText;
     return "done"; 
 }
-
-
-
-<<<<<<< HEAD
-=======
-    
->>>>>>> 0f9f749cf58b806a5e4de4305b0d80c8e921ec87
 }
+    
 
 
 
