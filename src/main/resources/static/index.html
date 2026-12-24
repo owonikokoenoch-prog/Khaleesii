@@ -5,14 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Khaleesi</title>
     <style>
-        body {font-family: sans-serif;text-align: center;padding: 20px;background-color: #f4f4f9;}
+        body {font-family: sans-serif;text-align: center;padding: 20px;background-color: #00ffff; align-items: center;}
         h1{color: #333;}
+        input{
+            background-color: #7Df9ff;
+            width:60% ;
+            height: 100px;
+            bottom: 30px;
+            border: 2px solid #7Df9ff;
+            border-radius: 8px;
+        }
         textarea{width: 80%;
         height:150px;
         font-size: 18px;
         padding: 10px;
-        border: 2px solid #ccc;
-        border-radius: 8px;}
+        border: 2px solid #7Df9ff;
+        background-color: #7Df9ff;
+        border-radius: 8px;
+        top: 30px;}
         button{
             padding: 12px,24px;
             font-size: 16px;
@@ -21,6 +31,7 @@
             border: none;
             border-radius: 5px;
             color: white;
+            background-color: black;
         }
         .save-btn {background-color: #28a745;}
         .load-btn {background-color: #007bff;}
@@ -28,6 +39,8 @@
 </head>
 <body>
     <h1>Khaleesi</h1>
+    <input type="text" name="" id="code" placeholder="Secret code">
+    <button onclick="saveCode()" id="saveCode">Enter</button>
     <textarea name="" id="noteBox" placeholder="Text here"></textarea>
     <br>
     <button id="saveBtn" class="save-btn" onclick="saveText()">Save</button>
@@ -36,35 +49,69 @@
     <script>
         const userText = document.getElementById("noteBox");
         const statusLine = document.getElementById("statusLine");
+        const codeBox = document.getElementById("code");
+
+        function getCode() {
+            const code = codeBox.value.trim();
+            if (!code) {
+                alert("Enter code");
+                return "";
+            }
+            return encodeURIComponent(code);
+        }
+
+        function saveCode() {
+            const code = getCode();
+            if (!code) return;
+            localStorage.setItem("code", codeBox.value.trim());
+            loadText();
+        }
 
         async function saveText() {
+            const code = getCode();
+            if (!code) return;
             if (!userText.value.trim()) {
                 alert("enter text");
                 return;
             }
 
             try {
-                statusLine.textContent="Saving..."
-                const save = await fetch("/api/save", {
+                const res = await fetch("/api/save/" + code, {
                     method: "POST",
                     body: userText.value
                 });
-                const answer = await save.text();
-                statusLine.textContent = answer;
+                statusLine.textContent = res.ok
+                    ? await res.text()
+                    : "save failed:" + res.status;
             } catch (error) {
                 statusLine.textContent = "Error occurred while saving text.";
             }
         }
 
         async function loadText() {
+            const code = getCode();
+            if (!code) return;
+            statusLine.textContent = "Loading ...";
             try {
-                const load = await fetch("/api/load");
-                const text = await load.text();
-                userText.value = text;
+                const res = await fetch("/api/load/" + code, {cache: "no-store"});
+                const text = await res.text();
+
+                if (!res.ok) {
+                    statusLine.textContent = "load failed:" + res.status;
+                } else if (!text) {
+                    statusLine.textContent = "Nothing saved for this code";
+                } else {
+                    userText.value = text;
+                    statusLine.textContent = "Loaded:" + text;
+                }
             } catch (error) {
                 statusLine.textContent = "Error occurred while loading text.";
             }
         }
+        codeBox.value = localStorage.getItem("code")|| "";
+        if(codeBox.value)loadText();
+
+
         //find the textarea, the save button,the load button
         //When save button is clicked:
         // read the text from the textarea
@@ -76,7 +123,7 @@
         //ask /api/load for the text 
         //wait for the reply
         //put the reply into the textarea
-       loadText();
+       
         </script>
 </body>
 </html>

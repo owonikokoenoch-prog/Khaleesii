@@ -1,32 +1,27 @@
 package com.example.demo;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import java.util.Map;
+import java.util.HashMap;
 
 
 @RestController
 public class TextController{
-private String fileName="note.txt";
+private final Map<String, String> notes=new HashMap<>();
 
-//WHEN someone sends text to api/save:
-@GetMapping("/api/load")
-public String getText() throws IOException{
-    if(!Files.exists(Path.of(fileName))){
-        return "";
-    }
-    return Files.readString(Path.of(fileName));
+@PostMapping("/api/save/{code}")
+public String save(@PathVariable String code, @RequestBody String text){
+  notes.put(code, text);
+  return "Saved";
 }
 
-@PostMapping("/api/save")
-public String setText(@RequestBody String newText) throws IOException{
-    Files.writeString(Path.of(fileName), newText);
-    return "done"; 
+@GetMapping("/api/load/{code}")
+public String load(@PathVariable String code ){
+  return notes.getOrDefault(code, "");
 }
 }
     
