@@ -39,78 +39,35 @@
 </head>
 <body>
     <h1>Khaleesi</h1>
-    <input type="text" name="" id="code" placeholder="Secret code">
-    <button onclick="saveCode()" id="saveCode">Enter</button>
+    <div id="qr"></div>
     <textarea name="" id="noteBox" placeholder="Text here"></textarea>
     <br>
     <button id="saveBtn" class="save-btn" onclick="saveText()">Save</button>
     <button id="loadBtn" class="load-btn" onclick="loadText()">Load from server</button>
     <p id="statusLine"></p>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script>
+        const room = location.hash.slice(1)||sessionStorage.getItem("room")||crypto.randomUUID();
+        sessionStorage.setItem("room",room);
+        newQRCode(document.getElementById("qr"),
+     location.origin + location.pathname + "#" +room)
         const userText = document.getElementById("noteBox");
         const statusLine = document.getElementById("statusLine");
         const codeBox = document.getElementById("code");
 
-        function getCode() {
-            const code = codeBox.value.trim();
-            if (!code) {
-                alert("Enter code");
-                return "";
-            }
-            return encodeURIComponent(code);
+        async function save() {
+            await fetch("/save?room=" +room, {
+                method:"POST",
+                headers:{"Content-Type": "text/plain"},
+                body: noteBox.value
+            });
+            
         }
 
-        function saveCode() {
-            const code = getCode();
-            if (!code) return;
-            localStorage.setItem("code", codeBox.value.trim());
-            loadText();
+        async function load() {
+            const res = await fetch("/load?room=" + room);
+            if(res.ok)noteBox.value=await res.text();            
         }
-
-        async function saveText() {
-            const code = getCode();
-            if (!code) return;
-            if (!userText.value.trim()) {
-                alert("enter text");
-                return;
-            }
-
-            try {
-                const res = await fetch("/api/save/" + code, {
-                    method: "POST",
-                    body: userText.value
-                });
-                statusLine.textContent = res.ok
-                    ? await res.text()
-                    : "save failed:" + res.status;
-            } catch (error) {
-                statusLine.textContent = "Error occurred while saving text.";
-            }
-        }
-
-        async function loadText() {
-            const code = getCode();
-            if (!code) return;
-            statusLine.textContent = "Loading ...";
-            try {
-                const res = await fetch("/api/load/" + code, {cache: "no-store"});
-                const text = await res.text();
-
-                if (!res.ok) {
-                    statusLine.textContent = "load failed:" + res.status;
-                } else if (!text) {
-                    statusLine.textContent = "Nothing saved for this code";
-                } else {
-                    userText.value = text;
-                    statusLine.textContent = "Loaded:" + text;
-                }
-            } catch (error) {
-                statusLine.textContent = "Error occurred while loading text.";
-            }
-        }
-        codeBox.value = localStorage.getItem("code")|| "";
-        if(codeBox.value)loadText();
-
 
         //find the textarea, the save button,the load button
         //When save button is clicked:
