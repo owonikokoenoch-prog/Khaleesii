@@ -42,45 +42,48 @@
     <div id="qr"></div>
     <textarea name="" id="noteBox" placeholder="Text here"></textarea>
     <br>
-    <button id="saveBtn" class="save-btn" onclick="saveText()">Save</button>
-    <button id="loadBtn" class="load-btn" onclick="loadText()">Load from server</button>
+    <button id="saveBtn" class="save-btn" onclick="save()">Save</button>
+    <button id="loadBtn" class="load-btn" onclick="load()">Load from server</button>
     <p id="statusLine"></p>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script>
-        const room = location.hash.slice(1)||sessionStorage.getItem("room")||crypto.randomUUID();
-        sessionStorage.setItem("room",room);
-        newQRCode(document.getElementById("qr"),
-     location.origin + location.pathname + "#" +room)
-        const userText = document.getElementById("noteBox");
-        const statusLine = document.getElementById("statusLine");
-        const codeBox = document.getElementById("code");
+    
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
-        async function save() {
-            await fetch("/save?room=" +room, {
-                method:"POST",
-                headers:{"Content-Type": "text/plain"},
-                body: noteBox.value
-            });
-            
+<script>
+    const room = location.hash.slice(1) ||
+                 sessionStorage.getItem("room") ||
+                 crypto.randomUUID();
+
+    sessionStorage.setItem("room", room);
+
+    new QRCode(
+        document.getElementById("qr"),
+        location.origin + location.pathname + "#" + room
+    );
+
+    const noteBox = document.getElementById("noteBox");
+    const statusLine = document.getElementById("statusLine");
+
+    async function save() {
+        await fetch("/save?room=" + room, {
+            method: "POST",
+            headers: {
+                "Content-Type": "text/plain"
+            },
+            body: noteBox.value
+        });
+
+        statusLine.textContent = "Saved!";
+    }
+
+    async function load() {
+        const res = await fetch("/load?room=" + room);
+
+        if (res.ok) {
+            noteBox.value = await res.text();
+            statusLine.textContent = "Loaded!";
         }
-
-        async function load() {
-            const res = await fetch("/load?room=" + room);
-            if(res.ok)noteBox.value=await res.text();            
-        }
-
-        //find the textarea, the save button,the load button
-        //When save button is clicked:
-        // read the text from the textarea
-        //send it to api/save 
-        //wait for the reply
-        //show saved
-
-        //WHEN load button is clicked
-        //ask /api/load for the text 
-        //wait for the reply
-        //put the reply into the textarea
-       
-        </script>
+    }
+</script>
 </body>
 </html>
