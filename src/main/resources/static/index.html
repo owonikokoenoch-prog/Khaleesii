@@ -15,13 +15,18 @@
             border: 2px solid #7Df9ff;
             border-radius: 8px;
         }
-        #qr {
+#qr {
+    display: inline-block;
     margin: 20px auto;
-   
-    padding: 15px;
+    padding: 10px;
     background: white;
-    border-radius: 10px;
-   
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+#qr img,
+#qr canvas {
+    display: block;
 }
         textarea{width: 80%;
         height:150px;
@@ -50,7 +55,7 @@
     <div id="qr"></div>
     <textarea name="" id="noteBox" placeholder="Text here"></textarea>
     <br>
-    <button id="saveBtn" class="save-btn" onclick="save()">Save</button>
+    <button id="saveBtn" class="save-btn" onclick="save()">Save</button>s
     <button id="loadBtn" class="load-btn" onclick="load()">Load from server</button>
     <p id="statusLine"></p>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -58,7 +63,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <script>
-    const scannedRoom = location.hash.slice(1);
+const scannedRoom = location.hash.slice(1);
 
 const room = scannedRoom ||
              sessionStorage.getItem("room") ||
@@ -66,26 +71,27 @@ const room = scannedRoom ||
 
 sessionStorage.setItem("room", room);
 
+// Show QR code only on the device that created the room
 if (!scannedRoom) {
     new QRCode(
         document.getElementById("qr"),
-        location.origin + location.pathname + "#" + room
+        {
+            text: location.origin + location.pathname + "#" + room,
+            width: 220,
+            height: 220,
+            correctLevel: QRCode.CorrectLevel.H
+        }
     );
 } else {
     document.getElementById("qr").style.display = "none";
 }
-    sessionStorage.setItem("room", room);
 
-    new QRCode(
-        document.getElementById("qr"),
-        location.origin + location.pathname + "#" + room
-    );
+const noteBox = document.getElementById("noteBox");
+const statusLine = document.getElementById("statusLine");
 
-    const noteBox = document.getElementById("noteBox");
-    const statusLine = document.getElementById("statusLine");
-
-    async function save() {
-        await fetch("/save?room=" + room, {
+async function save() {
+    try {
+        const res = await fetch("/api/save/" + room, {
             method: "POST",
             headers: {
                 "Content-Type": "text/plain"
@@ -93,17 +99,34 @@ if (!scannedRoom) {
             body: noteBox.value
         });
 
-        statusLine.textContent = "Saved!";
-    }
+        if (res.ok) {
+            statusLine.textContent = "Saved!";
+        } else {
+            statusLine.textContent = "Failed to save.";
+        }
 
-    async function load() {
-        const res = await fetch("/load?room=" + room);
+    } catch (error) {
+        statusLine.textContent = "Could not connect to server.";
+        console.error(error);
+    }
+}
+
+async function load() {
+    try {
+        const res = await fetch("/api/load/" + room);
 
         if (res.ok) {
             noteBox.value = await res.text();
             statusLine.textContent = "Loaded!";
+        } else {
+            statusLine.textContent = "Failed to load.";
         }
+
+    } catch (error) {
+        statusLine.textContent = "Could not connect to server.";
+        console.error(error);
     }
+}
 </script>
 </body>
 </html>
